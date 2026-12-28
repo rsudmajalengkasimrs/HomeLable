@@ -4,7 +4,6 @@ services:
     image: ghcr.io/pouzor/homelable-backend:latest
     container_name: homelable-backend
     restart: unless-stopped
-
     network_mode: host
 
     cap_add:
@@ -34,7 +33,7 @@ services:
       - "80"
 
     environment:
-      BACKEND_UPSTREAM: host.docker.internal:8000
+      BACKEND_UPSTREAM: host.docker.internal:8001
 
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -51,7 +50,7 @@ services:
     restart: unless-stopped
 
     environment:
-      BACKEND_URL: http://host.docker.internal:8000
+      BACKEND_URL: http://host.docker.internal:8001
       MCP_API_KEY: ${MCP_API_KEY}
       MCP_SERVICE_KEY: ${MCP_SERVICE_KEY}
 
