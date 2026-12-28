@@ -1,0 +1,73 @@
+
+services:
+  backend:
+    image: ghcr.io/pouzor/homelable-backend:latest
+    container_name: homelable-backend
+    restart: unless-stopped
+
+    network_mode: host
+
+    cap_add:
+      - NET_RAW
+
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      SQLITE_PATH: /app/data/homelab.db
+      CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS}
+      AUTH_MODE: local
+      AUTH_USERNAME: ${AUTH_USERNAME:-Administrator}
+      AUTH_PASSWORD_HASH: ${AUTH_PASSWORD_HASH:?Set AUTH_PASSWORD_HASH}
+      SCANNER_RANGES: ${SCANNER_RANGES:?Set SCANNER_RANGES}
+      STATUS_CHECKER_INTERVAL: ${STATUS_CHECKER_INTERVAL:-60}
+      MCP_API_KEY: ${MCP_API_KEY}
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY}
+
+    volumes:
+      - homelable_data:/app/data
+
+  frontend:
+    image: ghcr.io/pouzor/homelable-frontend:latest
+    container_name: homelable-frontend
+    restart: unless-stopped
+
+    expose:
+      - "80"
+
+    environment:
+      BACKEND_UPSTREAM: host.docker.internal:8000
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    depends_on:
+      - backend
+
+    networks:
+      - homelable
+
+  mcp:
+    image: ghcr.io/pouzor/homelable-mcp:latest
+    container_name: homelable-mcp
+    restart: unless-stopped
+
+    environment:
+      BACKEND_URL: http://host.docker.internal:8000
+      MCP_API_KEY: ${MCP_API_KEY}
+      MCP_SERVICE_KEY: ${MCP_SERVICE_KEY}
+
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    depends_on:
+      - backend
+
+    networks:
+      - homelable
+
+volumes:
+  homelable_data:
+    name: homelable_data
+
+networks:
+  homelable:
+    driver: bridge
